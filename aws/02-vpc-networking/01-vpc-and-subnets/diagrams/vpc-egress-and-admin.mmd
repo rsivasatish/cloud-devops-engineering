@@ -1,0 +1,27 @@
+flowchart TB
+    Internet((Public Internet))
+    Admin[Administrator]
+    S3[(Amazon S3)]
+
+    subgraph VPC["VPC: 10.1.0.0/16"]
+      IGW[Internet Gateway]
+      subgraph Public["Public subnet: 10.1.2.0/24"]
+        Bastion[Bastion / Jump host]
+        NAT[NAT Instance or NAT Gateway]
+      end
+      subgraph Private["Private subnet: 10.1.1.0/24"]
+        App[Private application EC2]
+        DB[(Private database)]
+      end
+      Endpoint[S3 Gateway VPC Endpoint]
+    end
+
+    Admin -->|SSH or Session Manager path| Bastion
+    Bastion -->|Administrative connection| App
+    App -->|Default route| NAT
+    NAT --> IGW
+    IGW --> Internet
+    Internet --> S3
+    App -->|S3 prefix-list route| Endpoint
+    Endpoint --> S3
+    App --> DB

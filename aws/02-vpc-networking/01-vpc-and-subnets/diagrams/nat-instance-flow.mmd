@@ -1,0 +1,14 @@
+sequenceDiagram
+    participant App as Private EC2 (10.1.1.25)
+    participant NAT as NAT Instance
+    participant IGW as Internet Gateway
+    participant S3 as S3 endpoint
+
+    App->>NAT: Request (source 10.1.1.25)
+    Note over NAT: IP forwarding + source NAT/masquerade
+    NAT->>IGW: Forward translated packet
+    IGW->>S3: Internet-routed request
+    S3-->>IGW: Response
+    IGW-->>NAT: Response to NAT public address
+    Note over NAT: Connection tracking reverses translation
+    NAT-->>App: Forward response to 10.1.1.25
